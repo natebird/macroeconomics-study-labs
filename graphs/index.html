@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Macro Graph Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lab.css?v=4">
+<script src="../assets/prefs.js?v=4"></script>
+<style>
+  .gg-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+  .gg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+  .gg-unit { grid-column: 1 / -1; font-size: 1.3rem; margin: 10px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  .gg-card { display: grid; gap: 10px; align-content: start; scroll-margin-top: 16px; }
+  .gg-card h3 { margin: 0; font-size: 1.12rem; }
+  .gg-card .tag { display: block; margin-bottom: 4px; }
+  .gg-card svg.chart { border-radius: 8px; }
+  .gg-what { margin: 0; font-size: .95rem; }
+  .gg-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: .9rem; }
+  .gg-facts dt { font-weight: 600; color: var(--ink); }
+  .gg-facts dd { margin: 0; }
+  .gg-facts a { color: var(--accent); }
+  .gg-note { margin: 0; font-size: .88rem; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 10px; }
+  .gg-note b { color: var(--ink); }
+  .gg-quizbar { display: none; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .84rem; color: var(--muted); }
+  .gg-quizbar button { font-size: .82rem; padding: 4px 12px; }
+  .gg-quizbar .gg-prog { margin-right: auto; font-family: var(--mono); }
+  body.gg-quiz .gg-quizbar { display: flex; }
+  body.gg-quiz .gg-ans { display: none; }
+  .gg-blank { display: none; fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 3; cursor: pointer; }
+  .gg-blank:focus-visible { outline: none; stroke-width: 2.5; stroke-dasharray: none; }
+  body.gg-quiz .gg-blank { display: inline; }
+  body.gg-quiz .gg-hid { opacity: 0; }
+  body.gg-quiz svg text { pointer-events: none; }
+  body.gg-quiz .gg-blank.is-shown { fill: none; stroke: var(--good); stroke-dasharray: none; }
+  .gg-empty { color: var(--muted); }
+  @media (max-width: 520px) { .gg-grid { grid-template-columns: 1fr; } .gg-facts { grid-template-columns: 1fr; gap: 2px; } .gg-facts dd { margin-bottom: 6px; } }
+  @media print { .gg-bar, .topnav, .pager, .gg-quizbar { display: none !important; } .gg-card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topnav"><a href="../index.html">← Study labs home</a><nav class="topics" aria-label="Study guides"><a href="index.html" aria-current="page">Graph guide</a><a href="../terms/index.html">Terminology guide</a></nav></div>
+
+<header>
+  <span class="kicker">AP Macroeconomics · All units</span>
+  <h1>Graph guide</h1>
+  <p class="lede">Every graph you need to draw for AP Macroeconomics, in one place. Each one is fully labelled, with the axes, the labels the exam expects, and the topics where it shows up. Switch to <b>Quiz yourself</b> to hide the labels, then tap each blank to check your answer.</p>
+</header>
+
+<section aria-label="All graphs">
+  <div class="gg-bar">
+    <div class="g-tabs" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" id="m-study" aria-selected="true">Study</button>
+      <button type="button" role="tab" id="m-quiz" aria-selected="false">Quiz yourself</button>
+    </div>
+    <div class="g-chips" role="group" aria-label="Filter by unit" id="chips"></div>
+    <span class="g-count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="gg-grid" id="grid"></div>
+</section>
+
+<div class="pager"><a href="../index.html">← Study labs home</a><a href="../terms/index.html">Terminology guide →</a></div>
+</div>
+
+<script src="../assets/lab.js?v=4"></script>
+<script>
+(function () {
+  "use strict";
+  var UNITS = { 1: "Basic Economic Concepts", 2: "Economic Indicators and the Business Cycle", 3: "National Income and Price Determination", 4: "Financial Sector", 5: "Long-Run Consequences of Stabilization Policies", 6: "Open Economy: International Trade and Finance" };
+  var FILES = {}; Lab.TOPICS.forEach(function (t) { FILES[t.id] = t; });
+  var el = Lab.el;
+
+  /* Text drawn at an axis position, styled like an equilibrium label. */
+  function axisX(F, x, txt) { return el("text", { x: F.sx(x), y: F.H - F.M.b + 16, "text-anchor": "middle", style: "fill:var(--ink); font-weight:600" }, F.svg, txt); }
+  /* A two-headed bracket between x0 and x1 at height y, with a label above it. */
+  function gap(F, x0, x1, y, txt, color, side) {
+    Lab.arrow(F, (x0 + x1) / 2, y, x0, y, color); Lab.arrow(F, (x0 + x1) / 2, y, x1, y, color);
+    if (side < 0) Lab.tag(F, x0 - 0.25, y - 0.15, txt, color, "end"); else Lab.tag(F, x1 + 0.25, y - 0.15, txt, color);
+  }
+
+  function adas(svg, ds, gapName) {
+    var x = 5 + ds / 2;
+    var eqL = ds ? ["Y₁", "PL₁"] : ["Y₁ = Yf", "PL₁"];
+    Lab.market(svg, {
+      xLabel: "Real GDP", yLabel: "Price level", arrows: false,
+      demand: { shift: ds, label: "AD" }, supply: { shift: 0, label: "SRAS" }, longRun: { shift: 0, label: "LRAS" },
+      eqLabels: eqL,
+      extra: function (F) {
+        if (!ds) return;
+        axisX(F, 5, "Yf");
+        gap(F, Math.min(x, 5), Math.max(x, 5), 1.2, gapName, ds < 0 ? "var(--bad)" : "var(--c3)", ds < 0 ? -1 : 1);
+      }
+    });
+  }
+
+  var GRAPHS = [
+    { id: "ppc", unit: 1, title: "Production possibilities curve (PPC)",
+      what: "Shows every combination of two goods an economy can make with all its resources and technology.",
+      y: "One good (here, Capital goods)", x: "The other good (here, Consumer goods)",
+      labels: "The good on each axis, PPC, and points on the curve (efficient), inside it (inefficient or unemployment) and outside it (unattainable).",
+      used: ["1.2", "2.7", "3.4", "5.6"],
+      remember: "A bowed-out curve means increasing opportunity cost; a straight line means constant cost. Economic growth shifts the whole curve outward: label it PPC₂ and add an arrow.",
+      mistake: "Labelling the axes Price and Quantity. A PPC's axes are always two goods.",
+      draw: function (svg) {
+        Lab.ppc(svg, { xLabel: "Consumer goods", yLabel: "Capital goods", xMax: 10, yMax: 10, bowed: true,
+          extra: function (F, on) {
+            Lab.dot(F, 6, on(6), "var(--ink)"); Lab.tag(F, 6.3, on(6) + 0.3, "A", "var(--ink)");
+            Lab.dot(F, 3.5, 4, "var(--ink)"); Lab.tag(F, 3.8, 4.3, "B", "var(--ink)");
+            Lab.dot(F, 9, 8, "var(--ink)"); Lab.tag(F, 9.3, 8.3, "C", "var(--ink)");
+          } });
+      } },
+    { id: "market", unit: 1, title: "Supply and demand",
+      what: "The market for one good or service: buyers' demand and sellers' supply meet at the equilibrium price and quantity.",
+      y: "Price", x: "Quantity",
+      labels: "D, S, and the equilibrium price P₁ and quantity Q₁ with dashed lines to the axes. After a shift, label the new curve (D₂ or S₂), add an arrow, and mark P₂ and Q₂.",
+      used: ["1.4", "1.5", "1.6"],
+      remember: "A change in the good's own price is a movement along a curve. A change in anything else (income, tastes, input costs, number of sellers) shifts a curve.",
+      mistake: "Calling a movement along the demand curve a \"change in demand\". It is a change in quantity demanded.",
+      draw: function (svg) {
+        Lab.market(svg, { xLabel: "Quantity", yLabel: "Price", demand: { shift: 0, label: "D" }, supply: { shift: 0, label: "S" }, eqLabels: ["Q₁", "P₁"] });
+      } },
+    { id: "circular-flow", unit: 2, title: "Circular flow diagram",
+      what: "How spending, income, goods and factors of production move between households and firms through two markets.",
+      y: null, x: null,
+      labels: "Households, Firms, the Product market and the Factor market. Money flows (spending, revenue, wages, rent, interest, profit, income) run opposite to the flows of goods, services and factors.",
+      used: ["2.1"],
+      remember: "Households buy goods and services in the product market and sell land, labor, capital and entrepreneurship in the factor market. Firms do the reverse. Total spending equals total income, which is why GDP can be measured either way.",
+      mistake: "Mixing up the markets: households sell their labor in the factor market, not the product market.",
+      draw: drawCircularFlow },
+    { id: "business-cycle", unit: 2, title: "Business cycle",
+      what: "Real GDP rising and falling around its long-run trend, potential output.",
+      y: "Real GDP (real output)", x: "Time",
+      labels: "Potential output (the upward trend line), peak, contraction (recession), trough and expansion.",
+      used: ["2.7", "3.9"],
+      remember: "Above the trend line there is an inflationary (positive) output gap; below it, a recessionary (negative) gap. Unemployment rises during a contraction and falls during an expansion.",
+      mistake: "Plotting nominal GDP. The business cycle is drawn with real GDP.",
+      draw: drawBusinessCycle },
+    { id: "ad-as", unit: 3, title: "AD–AS: long-run equilibrium",
+      what: "The whole economy's output and price level. In long-run equilibrium, AD, SRAS and LRAS all meet at full-employment output.",
+      y: "Price level (PL)", x: "Real GDP (Y)",
+      labels: "AD, SRAS, LRAS (vertical at Yf), PL₁, and Y₁ = Yf, with dashed lines from the equilibrium to both axes.",
+      used: ["3.1", "3.3", "3.4", "3.5"],
+      remember: "AD slopes down, SRAS slopes up, and LRAS is vertical at full-employment output. At Yf, unemployment equals the natural rate.",
+      mistake: "Writing Price and Quantity on the axes. Use Price level and Real GDP.",
+      draw: function (svg) { adas(svg, 0); } },
+    { id: "recessionary-gap", unit: 3, title: "AD–AS: recessionary gap",
+      what: "A short-run equilibrium below full employment: output is less than Yf and unemployment is above the natural rate.",
+      y: "Price level (PL)", x: "Real GDP (Y)",
+      labels: "AD, SRAS, LRAS, PL₁, Y₁ to the left of Yf, and Yf where LRAS meets the axis.",
+      used: ["3.5", "3.6", "3.7", "3.8", "4.6", "5.1"],
+      remember: "Expansionary fiscal or monetary policy shifts AD right to close the gap. With no policy, wages and input prices fall over time and SRAS shifts right until output returns to Yf.",
+      mistake: "Putting the short-run equilibrium on LRAS. In a recessionary gap it sits to the left of LRAS.",
+      draw: function (svg) { adas(svg, -1.6, "Recessionary gap"); } },
+    { id: "inflationary-gap", unit: 3, title: "AD–AS: inflationary gap",
+      what: "A short-run equilibrium above full employment: output is more than Yf and unemployment is below the natural rate.",
+      y: "Price level (PL)", x: "Real GDP (Y)",
+      labels: "AD, SRAS, LRAS, PL₁, Y₁ to the right of Yf, and Yf where LRAS meets the axis.",
+      used: ["3.5", "3.6", "3.7", "3.8", "4.6", "5.1"],
+      remember: "Contractionary fiscal or monetary policy shifts AD left to close the gap. With no policy, wages and input prices rise over time and SRAS shifts left until output returns to Yf.",
+      mistake: "Shifting LRAS to close a gap. LRAS moves only when resources, technology or productivity change.",
+      draw: function (svg) { adas(svg, 1.6, "Inflationary gap"); } },
+    { id: "money-market", unit: 4, title: "Money market",
+      what: "The demand for and supply of money, which set the nominal interest rate. This is the graph AP uses for monetary policy with limited reserves.",
+      y: "Nominal interest rate (i)", x: "Quantity of money",
+      labels: "MS (vertical), MD (downward-sloping), i₁ on the vertical axis and the quantity of money Q₁.",
+      used: ["4.5", "4.6", "5.1"],
+      remember: "MS is vertical because the central bank sets it. Buying bonds shifts MS right and lowers the interest rate; selling bonds shifts it left. Higher real GDP or a higher price level shifts MD right.",
+      mistake: "Using the real interest rate. The money market uses the nominal interest rate.",
+      draw: function (svg) {
+        Lab.market(svg, { xLabel: "Quantity of money", yLabel: "Nominal interest rate", demand: { shift: 0, label: "MD" }, supply: { shift: 0, vertical: true, label: "MS" }, eqLabels: ["Q₁", "i₁"] });
+      } },
+    { id: "reserve-market", unit: 4, title: "Reserve market (ample reserves)",
+      what: "How the Fed sets the policy rate when banks hold plenty of reserves. Reserve supply crosses the flat part of reserve demand, at the interest rate on reserves (IOR).",
+      y: "Policy rate (federal funds rate)", x: "Quantity of reserves",
+      labels: "RS (vertical, on the flat part of demand), RD (slopes down, then flat at IOR), IOR, and the policy rate i₁.",
+      used: ["4.6"],
+      remember: "To change the policy rate, the Fed changes its administered rates. Raising IOR shifts the flat part of RD up and raises the rate. Adding or removing reserves while they stay ample leaves the rate unchanged.",
+      mistake: "Shifting RS to change the rate. On the flat part of demand, the rate stays at IOR however many reserves there are.",
+      draw: drawReserves },
+    { id: "loanable-funds", unit: 4, title: "Loanable funds market",
+      what: "Savers supply funds and borrowers demand them. Their meeting point sets the real interest rate and the amount of investment.",
+      y: "Real interest rate (r)", x: "Quantity of loanable funds",
+      labels: "SLF, DLF, r₁ and Q₁. After a shift, label SLF₂ or DLF₂, add an arrow, and mark r₂ and Q₂.",
+      used: ["4.7", "5.5", "6.6"],
+      remember: "More saving shifts SLF right. More investment demand or more government borrowing shifts DLF right, raising the real interest rate and crowding out private investment.",
+      mistake: "Using the nominal interest rate. The loanable funds market uses the real interest rate.",
+      draw: function (svg) {
+        Lab.market(svg, { xLabel: "Quantity of loanable funds", yLabel: "Real interest rate", demand: { shift: 0, label: "DLF" }, supply: { shift: 0, label: "SLF" }, eqLabels: ["Q₁", "r₁"] });
+      } },
+    { id: "phillips-curve", unit: 5, title: "Phillips curve",
+      what: "The short-run trade-off between inflation and unemployment, and the absence of one in the long run.",
+      y: "Inflation rate (π)", x: "Unemployment rate (u)",
+      labels: "SRPC (slopes down), LRPC (vertical at the natural rate u*), and the current point with u₁ and π₁ on the axes.",
+      used: ["5.2"],
+      remember: "A change in AD is a movement along the SRPC. A supply shock or a change in expected inflation shifts the SRPC. The LRPC moves only when the natural rate of unemployment changes.",
+      mistake: "Shifting the SRPC when AD changes. That is a movement along the curve.",
+      draw: drawPhillips },
+    { id: "fx-market", unit: 6, title: "Foreign exchange market",
+      what: "The market for one currency, priced in another. Here, the market for U.S. dollars, priced in euros.",
+      y: "Price of the currency in the other currency (Euros per dollar)", x: "Quantity of dollars",
+      labels: "S$, D$, the exchange rate ER₁ on the vertical axis and Q₁. After a shift, label the new curve, add an arrow, and mark ER₂.",
+      used: ["6.3", "6.4", "6.5", "6.6"],
+      remember: "Foreigners who want U.S. goods or assets demand dollars; Americans buying foreign goods or assets supply dollars. A rise in the exchange rate is an appreciation of the dollar, which lowers U.S. net exports.",
+      mistake: "Mislabeling the vertical axis. For the dollar market, it is euros (the other currency) per dollar.",
+      draw: function (svg) {
+        Lab.market(svg, { xLabel: "Quantity of dollars", yLabel: "Euros per dollar", demand: { shift: 0, label: "D$" }, supply: { shift: 0, label: "S$" }, eqLabels: ["Q₁", "ER₁"] });
+      } }
+  ];
+
+  function drawBusinessCycle(svg) {
+    var F = Lab.frame(svg, { x: [0, 40], y: [90, 130], xLabel: "Time", yLabel: "Real GDP", xTicks: [], yTicks: [] });
+    var Yp = function (t) { return 100 + 0.5 * t; };
+    var Y = function (t) { return Yp(t) + 6 * Math.sin(2 * Math.PI * (t - 2) / 20); };
+    Lab.fn(F, Yp, "var(--lrpc)", 2.5, null, 2);
+    Lab.fn(F, Y, "var(--accent)", 3, null, 160);
+    Lab.tag(F, 39.5, Yp(39.5) + 2.4, "Potential output", "var(--lrpc)", "end");
+    Lab.dot(F, 7, Y(7), "var(--ink)"); Lab.tag(F, 7, Y(7) + 1.8, "Peak", "var(--ink)", "middle");
+    Lab.dot(F, 17, Y(17), "var(--ink)"); Lab.tag(F, 17, Y(17) - 3.2, "Trough", "var(--ink)", "middle");
+    // phases as brackets above the curve, from peak to trough and trough to peak
+    Lab.arrow(F, 7.3, 124, 16.7, 124, "var(--bad)"); Lab.tag(F, 12, 125.3, "Contraction", "var(--bad)", "middle");
+    Lab.arrow(F, 17.3, 124, 26.7, 124, "var(--good)"); Lab.tag(F, 22, 125.3, "Expansion", "var(--good)", "middle");
+    Lab.line(F, [[7, Y(7)], [7, 124]], "var(--muted)", 1, "3 3"); Lab.line(F, [[17, Y(17)], [17, 124]], "var(--muted)", 1, "3 3"); Lab.line(F, [[27, Y(27)], [27, 124]], "var(--muted)", 1, "3 3");
+  }
+
+  function drawPhillips(svg) {
+    var F = Lab.frame(svg, { x: [0, 10], y: [0, 10], xLabel: "Unemployment rate", yLabel: "Inflation rate", xTicks: [], yTicks: [] });
+    Lab.vline(F, 5, "var(--lrpc)", 3);
+    Lab.tag(F, 5.15, 9.5, "LRPC", "var(--lrpc)");
+    var sr = function (x) { return 4 - 0.9 * (x - 5); };
+    Lab.line(F, [[1, sr(1)], [9.6, sr(9.6)]], "var(--srpc)", 3);
+    Lab.tag(F, 1.4, sr(1) + 0.2, "SRPC", "var(--srpc)");
+    Lab.dot(F, 5, 4, "var(--ink)", true, "u* = u₁", "π₁");
+  }
+
+  function drawReserves(svg) {
+    var F = Lab.frame(svg, { x: [0, 10], y: [0, 10], xLabel: "Quantity of reserves", yLabel: "Policy rate", xTicks: [], yTicks: [] });
+    var IOR = 3, KINK = 4, STEEP = 1.2, pts = [];
+    for (var x = 0; x <= KINK; x += 0.25) pts.push([x, IOR + STEEP * (KINK - x)]);
+    pts.push([10, IOR]);
+    Lab.vline(F, 7, "var(--srpc)", 3);
+    Lab.line(F, pts, "var(--accent)", 3);
+    Lab.tag(F, 7.15, 9.5, "RS", "var(--srpc)");
+    Lab.tag(F, 9.6, IOR + 0.35, "RD", "var(--accent)", "end");
+    Lab.tag(F, KINK + 0.25, IOR - 0.7, "IOR", "var(--accent)");
+    Lab.dot(F, 7, IOR, "var(--ink)", true, null, "i₁");
+  }
+
+  function drawCircularFlow(svg) {
+    var W = 440, H = 330;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var money = "var(--accent)", real = "var(--lrpc)";
+    function box(x, y, w, h, txt) {
+      el("rect", { x: x, y: y, width: w, height: h, rx: 8, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 1.5 }, svg);
+      el("text", { x: x + w / 2, y: y + h / 2 + 4, "text-anchor": "middle", "class": "lbl", style: "fill:var(--ink)" }, svg, txt);
+    }
+    function path(d, color, endX, endY, ux, uy) {
+      el("path", { d: d, fill: "none", stroke: color, "stroke-width": 2.5 }, svg);
+      var h = 8;
+      el("path", { d: "M" + endX + " " + endY + " L" + (endX - h * ux + h * .5 * uy) + " " + (endY - h * uy - h * .5 * ux) + " L" + (endX - h * ux - h * .5 * uy) + " " + (endY - h * uy + h * .5 * ux) + " Z", fill: color }, svg);
+    }
+    function lab(x, y, txt, color, anchor) { el("text", { x: x, y: y, "text-anchor": anchor || "start", "class": "lbl", style: "fill:" + color + "; font-size:11px" }, svg, txt); }
+    box(160, 18, 120, 38, "Product market");
+    box(160, 274, 120, 38, "Factor market");
+    box(14, 146, 104, 38, "Households");
+    box(322, 146, 104, 38, "Firms");
+    // money: outer loop, clockwise
+    path("M40 146 V37 H158", money, 158, 37, 1, 0);           // households → product: spending
+    lab(46, 30, "Spending ($)", money);
+    path("M282 37 H400 V144", money, 400, 144, 0, 1);         // product → firms: revenue
+    lab(394, 30, "Revenue ($)", money, "end");
+    path("M400 186 V293 H282", money, 282, 293, -1, 0);       // firms → factor: wages, rent, interest, profit
+    lab(426, 324, "Wages, rent, interest, profit ($)", money, "end");
+    path("M158 293 H40 V186", money, 40, 186, 0, -1);         // factor → households: income
+    lab(46, 307, "Income ($)", money);
+    // real: inner loop, counter-clockwise
+    path("M190 58 V100 H80 V144", real, 80, 144, 0, 1);       // product → households: goods and services
+    lab(86, 117, "Goods and services", real);
+    path("M360 144 V100 H250 V58", real, 250, 58, 0, -1);     // firms → product: goods and services
+    lab(354, 117, "Goods and services", real, "end");
+    path("M80 186 V232 H190 V272", real, 190, 272, 0, 1);     // households → factor: factors of production
+    lab(86, 211, "Land, labor, capital,", real); lab(86, 224, "entrepreneurship", real);
+    path("M250 272 V232 H360 V186", real, 360, 186, 0, -1);   // factor → firms: factors of production
+    lab(354, 211, "Factors of", real, "end"); lab(354, 224, "production", real, "end");
+    el("text", { x: W / 2, y: 170, "text-anchor": "middle", style: "fill:var(--muted); font-size:11px" }, svg, "Blue: money flows");
+    el("text", { x: W / 2, y: 185, "text-anchor": "middle", style: "fill:var(--muted); font-size:11px" }, svg, "Green: goods, services and factors");
+  }
+
+  // ---------- page ----------
+  var grid = document.getElementById("grid"), cards = [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var lastUnit = 0;
+  GRAPHS.forEach(function (g, i) {
+    if (g.unit !== lastUnit) {
+      var h = document.createElement("h2"); h.className = "gg-unit"; h.dataset.unit = g.unit; h.id = "unit-" + g.unit;
+      h.textContent = "Unit " + g.unit + ": " + UNITS[g.unit]; grid.appendChild(h); lastUnit = g.unit;
+    }
+    var c = document.createElement("article"); c.className = "card gg-card"; c.id = g.id; c.dataset.unit = g.unit;
+    var used = g.used.map(function (id) { var t = FILES[id]; return '<a href="../labs/' + t.file + '">' + id + " " + esc(t.title) + "</a>"; }).join(", ");
+    c.innerHTML =
+      '<div><span class="tag">Unit ' + g.unit + '</span><h3>' + esc(g.title) + '</h3></div>' +
+      '<svg class="chart" id="gg-' + g.id + '" role="img" aria-label="' + esc(g.title) + '"></svg>' +
+      '<div class="gg-quizbar"><span class="gg-prog"></span><button type="button" class="gg-all">Reveal all</button><button type="button" class="gg-again">Hide again</button></div>' +
+      '<p class="gg-what">' + esc(g.what) + '</p>' +
+      '<dl class="gg-facts">' +
+        (g.y ? '<dt class="gg-ans">Vertical axis</dt><dd class="gg-ans">' + esc(g.y) + '</dd><dt class="gg-ans">Horizontal axis</dt><dd class="gg-ans">' + esc(g.x) + '</dd>' : '') +
+        '<dt class="gg-ans">Label</dt><dd class="gg-ans">' + esc(g.labels) + '</dd>' +
+        '<dt>Used in</dt><dd>' + used + '</dd>' +
+      '</dl>' +
+      '<p class="gg-note"><b>Remember:</b> ' + esc(g.remember) + '</p>' +
+      '<p class="gg-note"><b>Common mistake:</b> ' + esc(g.mistake) + '</p>';
+    grid.appendChild(c);
+    var svg = c.querySelector("svg");
+    g.draw(svg);
+    cards.push({ g: g, el: c, svg: svg });
+  });
+
+  /* Quiz blanks: every label (axis titles, curve names, point labels, box names) gets a tappable cover.
+     Tick numbers and the legend lines in the circular flow stay visible. */
+  function isLabel(t) { var s = t.getAttribute("style") || ""; return t.classList.contains("lbl") || /font-weight:\s*600/.test(s); }
+  cards.forEach(function (c) {
+    var texts = Array.prototype.filter.call(c.svg.querySelectorAll("text"), isLabel);
+    c.blanks = texts.map(function (t, i) {
+      var b = t.getBBox(), w = Math.max(b.width + 10, 30), cx = b.x + b.width / 2;
+      var anchor = t.getAttribute("text-anchor");
+      var r = el("rect", { x: cx - w / 2, y: b.y - 3, width: w, height: b.height + 6, rx: 5, "class": "gg-blank", tabindex: 0, role: "button", "aria-label": "Hidden label " + (i + 1) + ", press to reveal" });
+      if (t.getAttribute("transform")) r.setAttribute("transform", t.getAttribute("transform"));
+      t.parentNode.insertBefore(r, t);
+      t.classList.add("gg-hid");
+      function toggle() { var on = !r.classList.contains("is-shown"); set(on); prog(c); }
+      function set(on) { r.classList.toggle("is-shown", on); t.classList.toggle("gg-hid", !on); r.setAttribute("aria-label", on ? "Label: " + t.textContent : "Hidden label " + (i + 1) + ", press to reveal"); }
+      r.addEventListener("click", toggle);
+      r.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      return { set: set, r: r };
+    });
+    c.el.querySelector(".gg-all").addEventListener("click", function () { c.blanks.forEach(function (b) { b.set(true); }); prog(c); });
+    c.el.querySelector(".gg-again").addEventListener("click", function () { c.blanks.forEach(function (b) { b.set(false); }); prog(c); });
+    prog(c);
+  });
+  function prog(c) {
+    var n = c.blanks.filter(function (b) { return b.r.classList.contains("is-shown"); }).length;
+    c.el.querySelector(".gg-prog").textContent = n + " of " + c.blanks.length + " labels revealed";
+  }
+
+  // mode
+  var mS = document.getElementById("m-study"), mQ = document.getElementById("m-quiz");
+  function mode(q) {
+    document.body.classList.toggle("gg-quiz", q);
+    mS.setAttribute("aria-selected", !q); mQ.setAttribute("aria-selected", q);
+    if (q) cards.forEach(function (c) { c.blanks.forEach(function (b) { b.set(false); }); prog(c); });
+    try { localStorage.setItem("macro-graphs-mode", q ? "quiz" : "study"); } catch (e) {}
+  }
+  mS.addEventListener("click", function () { mode(false); });
+  mQ.addEventListener("click", function () { mode(true); });
+
+  // unit filter
+  var chips = document.getElementById("chips"), cur = 0;
+  [0, 1, 2, 3, 4, 5, 6].forEach(function (u) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "g-chip";
+    b.textContent = u ? "Unit " + u : "All units"; b.setAttribute("aria-pressed", u === 0);
+    b.addEventListener("click", function () { cur = u; filter(); });
+    chips.appendChild(b);
+  });
+  function filter() {
+    Array.prototype.forEach.call(chips.children, function (b, i) { b.setAttribute("aria-pressed", i === cur); });
+    var shown = 0;
+    cards.forEach(function (c) { var on = !cur || c.g.unit === cur; c.el.hidden = !on; if (on) shown++; });
+    Array.prototype.forEach.call(grid.querySelectorAll(".gg-unit"), function (h) { h.hidden = cur && +h.dataset.unit !== cur; });
+    document.getElementById("count").textContent = shown + (shown === 1 ? " graph" : " graphs");
+  }
+  filter();
+  try { if (localStorage.getItem("macro-graphs-mode") === "quiz") mode(true); } catch (e) {}
+})();
+</script>
+</body>
+</html>

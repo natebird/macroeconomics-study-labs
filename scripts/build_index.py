@@ -83,8 +83,18 @@ footer {{ color: var(--muted); font-size: .86rem; border-top: 1px solid var(--ru
   <span class="kicker">AP Macroeconomics</span>
   <h1>AP Macroeconomics Study Labs</h1>
   <p class="lede">Interactive study labs for the AP Macroeconomics course, one for each topic. Each lab has graphs you can move, a running explanation of what changed and why, a reference table, FRQ tips, practice questions, and the key terms for that topic.</p>
-  <nav class="jump" aria-label="Jump to a unit">{jump} <a href="terms/index.html">All terms</a></nav>
+  <nav class="jump" aria-label="Jump to a unit">{jump} <a href="graphs/index.html">All graphs</a> <a href="terms/index.html">All terms</a></nav>
 </header>
+
+<section aria-labelledby="graphs-h">
+  <div style="display:grid; gap:6px;">
+    <h2 id="graphs-h" style="font-size:1.3rem;">Graph guide</h2>
+    <p style="color:var(--muted); max-width:70ch;">The 12 main graphs in the course side by side, fully labelled, with a quiz mode that hides the labels.</p>
+  </div>
+  <div class="unit-cards">
+    <a class="card" href="graphs/index.html"><span class="num">All units</span><b>Graph guide</b><span class="meta">Axes, labels and where each graph is used</span></a>
+  </div>
+</section>
 
 <section aria-labelledby="terms-h">
   <div style="display:grid; gap:6px;">
